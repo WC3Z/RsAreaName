@@ -51,7 +51,13 @@ title_styles.fonts = {
     },
 }
 
+---@class TitleSize
+---@field id string
+---@field label string
+---@field subtitle_gap integer How far below the title the subtitle starts, in pixels.
+
 -- How far below the title the subtitle starts, in pixels, grows with the title.
+---@type TitleSize[]
 title_styles.sizes = {
     { id = "small", label = "Small", subtitle_gap = 60 },
     { id = "medium", label = "Medium", subtitle_gap = 80 },
@@ -99,6 +105,7 @@ end
 
 -- The size with this id in title_styles.sizes, or the first one if it isn't there.
 ---@param size_id string
+---@return TitleSize
 function title_styles.find_size(size_id)
     return title_styles.find(title_styles.sizes, size_id)
 end
@@ -119,7 +126,7 @@ end
 -- fit_to_font) and spaces widened where the font needs it.
 ---@param text string
 ---@param font table An entry in title_styles.fonts
----@param size table An entry in title_styles.sizes
+---@param size TitleSize
 ---@return string
 function title_styles.title_text(text, font, size)
     local spaces = string.rep(" ", font.title_spaces and font.title_spaces[size.id] or 1)

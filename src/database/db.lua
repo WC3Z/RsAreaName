@@ -15,6 +15,7 @@ local fade_in_key = "fade_in_seconds"
 local stay_key = "stay_seconds"
 local fade_out_key = "fade_out_seconds"
 local title_height_key = "title_height_percent"
+local title_across_percentage_key = "title_width_percent"
 local teleport_delay_key = "teleport_delay_ticks"
 local stop_sound_with_title_key = "stop_sound_with_title"
 local death_jingle_on_key = "death_jingle_on"
@@ -43,7 +44,7 @@ local hidden_areas = {}
 ---@type table<integer, boolean>
 local hidden_instances = {}
 
----@param key string
+---@param key     string
 ---@param default boolean
 ---@return boolean
 local function get_bool(key, default)
@@ -54,14 +55,14 @@ local function get_bool(key, default)
     return saved
 end
 
----@param key string
+---@param key     string
 ---@param default number
 ---@return number
 local function get_float(key, default)
     return PersistentDB:GetFloat(key) or default
 end
 
----@param key string
+---@param key     string
 ---@param default string
 ---@return string
 local function get_string(key, default)
@@ -199,6 +200,18 @@ function Db.set_title_height(percent)
     PersistentDB:SetInt(title_height_key, percent)
 end
 
+-- How far across the screen the title's center is, in percent of the screen's
+-- width.
+---@return integer
+function Db.get_title_across_percentage()
+    return PersistentDB:GetInt(title_across_percentage_key) or 50
+end
+
+---@param percent integer
+function Db.set_title_across_percentage(percent)
+    PersistentDB:SetInt(title_across_percentage_key, percent)
+end
+
 -- Whether titles show for a kind of area. On until turned off.
 ---@param kind AreaKind
 ---@return boolean
@@ -225,7 +238,7 @@ function Db.is_area_hidden(name)
     return hidden
 end
 
----@param name string
+---@param name   string
 ---@param hidden boolean
 function Db.set_area_hidden(name, hidden)
     -- Skipped when nothing changes, as "All places" sets every place at once.
@@ -250,7 +263,7 @@ function Db.is_instance_hidden(instance_id)
 end
 
 ---@param instance_id integer
----@param hidden boolean
+---@param hidden      boolean
 function Db.set_instance_hidden(instance_id, hidden)
     if Db.is_instance_hidden(instance_id) == hidden then
         return
@@ -386,10 +399,11 @@ end
 ---@return integer width
 ---@return integer height
 function Db.get_settings_window_size()
-    return PersistentDB:GetInt(settings_window_width_key) or 320, PersistentDB:GetInt(settings_window_height_key) or 440
+    return PersistentDB:GetInt(settings_window_width_key) or 320,
+        PersistentDB:GetInt(settings_window_height_key) or 440
 end
 
----@param width number
+---@param width  number
 ---@param height number
 function Db.set_settings_window_size(width, height)
     PersistentDB:SetInt(settings_window_width_key, math.floor(width))

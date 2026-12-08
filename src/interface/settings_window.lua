@@ -43,9 +43,10 @@ local function add_text_page(page)
             db.set_custom_colour(colour)
         end
     })
-    settings_controls.add_toggle(page, "Show shields",
-        "Shows an area's lodestone shield above its name, if it has one",
-        db.get_show_shield(), db.set_show_shield)
+    settings_controls.add_toggle(
+        page, "Show shields", "Shows an area's lodestone shield above its name, if it has one", db.get_show_shield(),
+        db.set_show_shield
+    )
 
     settings_controls.add_slider(page, {
         label = function (percent) return string.format("Height on screen: %d%%", percent) end,
@@ -54,22 +55,34 @@ local function add_text_page(page)
         step = 5,
         value = db.get_title_height(),
         tooltip = "How far down the screen the title is",
-        on_change = db.set_title_height,
+        on_change = db.set_title_height
+    })
+
+    settings_controls.add_slider(page, {
+        label = function (percent) return string.format("width across the screen: %d%%", percent) end,
+        min = 15,
+        max = 85,
+        step = 5,
+        value = db.get_title_across_percentage(),
+        tooltip = "How far across the screen the titles center is",
+        on_change = db.set_title_across_percentage
     })
     settings_controls.add_fade_sliders(page, "the title", {
         get = db.get_title_timing,
         set_fade_in = db.set_fade_in,
         set_stay = db.set_stay,
-        set_fade_out = db.set_fade_out,
+        set_fade_out = db.set_fade_out
     })
     settings_controls.add_slider(page, {
-        label = function (ticks) return "Delay after teleport: " .. settings_controls.seconds_text(ticks * seconds_per_tick) end,
+        label = function (ticks)
+            return "Delay after teleport: " .. settings_controls.seconds_text(ticks * seconds_per_tick)
+        end,
         min = 0,
         max = 5,
         step = 1,
         value = db.get_teleport_delay_ticks(),
         tooltip = "How long titles wait after a teleport, so they don't play under its loading screen. With loading screens turned off, 0 shows them at once",
-        on_change = db.set_teleport_delay_ticks,
+        on_change = db.set_teleport_delay_ticks
     })
     settings_controls.add_preview_button(page)
 end
@@ -80,9 +93,11 @@ end
 -- stays in reach.
 local function add_sound_page(page)
     settings_controls.add_sound_toggle(page)
-    settings_controls.add_toggle(page, "Stop the sound with the title",
+    settings_controls.add_toggle(
+        page, "Stop the sound with the title",
         "Cuts the sound off when the title is gone. A playing sound can't be faded, so it's a hard stop. Off: sounds always play to the end",
-        db.get_stop_sound_with_title(), db.set_stop_sound_with_title)
+        db.get_stop_sound_with_title(), db.set_stop_sound_with_title
+    )
     page:AddSimpleButton("Play", function ()
         title_sounds.play()
     end)
@@ -106,27 +121,33 @@ end
 -- What happens when the player dies: the YOU DIED screen and the death jingle.
 ---@param page table
 local function add_death_page(page)
-    settings_controls.add_toggle(page, "Show YOU DIED when you die",
+    settings_controls.add_toggle(
+        page, "Show YOU DIED when you die",
         "Darkens the screen and shows YOU DIED in red when your lifepoints hit 0 and stay there, like in Dark Souls",
-        db.get_death_screen_on(), db.set_death_screen_on)
-    settings_controls.add_toggle(page, "Insult me",
-        "Shows a random insult under YOU DIED",
-        db.get_death_insults_on(), db.set_death_insults_on)
-    settings_controls.add_toggle(page, "Play the death jingle on death",
+        db.get_death_screen_on(), db.set_death_screen_on
+    )
+    settings_controls.add_toggle(
+        page, "Insult me", "Shows a random insult under YOU DIED", db.get_death_insults_on(), db.set_death_insults_on
+    )
+    settings_controls.add_toggle(
+        page, "Play the death jingle on death",
         "Plays the death jingle when you die, always to its end. The game plays its own death jingle only with music turned on; with music on you'll hear both, so you may want this off",
-        db.get_death_jingle_on(), db.set_death_jingle_on)
+        db.get_death_jingle_on(), db.set_death_jingle_on
+    )
     page:AddSimpleButton("Preview", function ()
         death_screen.preview()
     end)
     settings_controls.add_font_choices(page, {
-        get_font = db.get_death_font, set_font = db.set_death_font,
-        get_size = db.get_death_font_size, set_size = db.set_death_font_size,
+        get_font = db.get_death_font,
+        set_font = db.set_death_font,
+        get_size = db.get_death_font_size,
+        set_size = db.set_death_font_size
     })
     settings_controls.add_fade_sliders(page, "YOU DIED", {
         get = db.get_death_timing,
         set_fade_in = db.set_death_fade_in,
         set_stay = db.set_death_stay,
-        set_fade_out = db.set_death_fade_out,
+        set_fade_out = db.set_death_fade_out
     })
 end
 
@@ -135,13 +156,13 @@ local area_kinds = {
     { kind = "kingdoms", text = "Kingdoms", tooltip = "Titles when you cross into a kingdom" },
     { kind = "places", text = "Places", tooltip = "Titles for towns, islands, dungeons and other places" },
     { kind = "bosses", text = "Boss fights", tooltip = "Titles for boss fights, some only once the fight starts" },
-    { kind = "heists", text = "Heists", tooltip = "Titles for heists" },
+    { kind = "heists", text = "Heists", tooltip = "Titles for heists" }
 }
 
 -- The boss fights and the heists, for their checkboxes, keyed by instance id.
 -- A boss whose name another boss has too, like Nex, also gets its subtitle.
----@return { name: string, key: string }[] bosses
----@return { name: string, key: string }[] heists
+---@return { name: string, key: string } [] bosses
+---@return { name: string, key: string } [] heists
 local function instance_lists()
     local name_counts = {}
     for _, instance in pairs(world_areas.instances) do
@@ -169,7 +190,7 @@ local function add_areas_page(page)
             text = area_kind.text,
             value = area_kind.kind,
             selected = db.get_show_kind(area_kind.kind),
-            tooltip = area_kind.tooltip,
+            tooltip = area_kind.tooltip
         })
     end
     page:AddCheckboxButton(items, {
@@ -186,7 +207,7 @@ local function add_areas_page(page)
         step = 1,
         value = db.get_repeat_minutes(),
         tooltip = "How long before an area's title shows again when you walk back in. 0 shows it every time. Arriving by teleport always shows it",
-        on_change = db.set_repeat_minutes,
+        on_change = db.set_repeat_minutes
     })
 
     local function is_shown(name)
@@ -212,7 +233,7 @@ local function add_areas_page(page)
             expanded = open_lists[heading] == true,
             on_toggle = function (expanded)
                 open_lists[heading] = expanded
-            end,
+            end
         })
     end
     add_list("Kingdoms", world_areas.kingdoms, is_shown, set_shown)
@@ -271,7 +292,7 @@ function settings_window.open()
         end,
         onPositionChange = function (_, x, y)
             db.set_settings_window_position(x, y)
-        end,
+        end
     })
     refresh_tabs_on_resize()
     -- Escape closes the window, like the game's own interfaces. The game
@@ -292,7 +313,7 @@ function settings_window.open()
         heightAnchor = 1.0,
         onChange = function (_, index)
             open_tab = index
-        end,
+        end
     })
     add_text_page(tabs:GetPage(1))
     add_sound_page(tabs:GetPage(2))

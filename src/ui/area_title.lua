@@ -33,6 +33,8 @@ local shield
 local made_at_y_fraction
 ---@type integer?
 local made_at_gap
+---@type number?
+local made_at_x_fraction
 
 -- Which phase the showing title is in, and how visible it is.
 local timing = TitleTiming.new()
@@ -46,17 +48,18 @@ local next_title
 local title_sound
 
 -- A line of text as wide as the screen, with its words in the middle.
----@param parent ui.Component
----@param font integer
----@param y integer
----@param y_fraction number How far down the screen, as a part of its height
+---@param parent     ui.Component
+---@param font       integer
+---@param y          integer
+---@param y_fraction number       How far down the screen, as a part of its height
+---@param x_fraction number       How far across the screen, as a part of its width
 ---@return ui.Text
-local function new_text(parent, font, y, y_fraction)
+local function new_text(parent, font, y, y_fraction, x_fraction)
     local text = ui.Text.new(parent)
     -- 0 wide plus 100% of the screen, 100 high.
     text:SetSize(0, 100, 1.0)
     -- At the screen's left edge, y below the point `y_fraction` down.
-    text:SetPos(0, y, 0, y_fraction)
+    text:SetPos(0, y, x_fraction - 0.5, y_fraction)
     text.font = font
     text.alignHorizontal = ui.AlignMode.CENTRE
     text.alignVertical = ui.AlignMode.CENTRE
@@ -96,19 +99,20 @@ local function destroy_components()
 end
 
 -- Makes the title, subtitle and shield, hidden.
----@param y_fraction number How far down the screen the title's top is, as a part of its height
----@param gap integer How far below the title the subtitle is, in pixels
----@param title_font integer
+---@param y_fraction    number  How far down the screen the title's top is, as a part of its height
+---@param x_fraction    number  How far across the screen the title's center is, as a part of its width
+---@param gap           integer How far below the title the subtitle is, in pixels
+---@param title_font    integer
 ---@param subtitle_font integer
-local function make_components(y_fraction, gap, title_font, subtitle_font)
-    title = new_text(root, title_font, 0, y_fraction)
-    subtitle = new_text(root, subtitle_font, gap, y_fraction)
+local function make_components(y_fraction, x_fraction, gap, title_font, subtitle_font)
+    title = new_text(root, title_font, 0, y_fraction, x_fraction)
+    subtitle = new_text(root, subtitle_font, gap, y_fraction, x_fraction)
     shield = ui.Sprite.new(root)
     shield:SetSize(shield_size, shield_size)
     -- Centred, with its bottom where the title's top is.
-    shield:SetPos(-shield_size // 2, -shield_size, 0.5, y_fraction)
+    shield:SetPos(-shield_size // 2, -shield_size, x_fraction, y_fraction)
     shield.hidden = true
-    made_at_y_fraction, made_at_gap = y_fraction, gap
+    made_at_y_fraction, made_at_gap, made_at_x_fraction = y_fraction, gap, x_fraction
 end
 
 -- The colour's 0xRRGGBB.
@@ -129,9 +133,10 @@ local function apply_settings()
     local size = title_styles.find_size(db.get_font_size())
     local colour = title_styles.find(title_styles.colours, db.get_colour())
     local y_fraction = db.get_title_height() / 100
-    if y_fraction ~= made_at_y_fraction or size.subtitle_gap ~= made_at_gap then
+    local x_fraction = db.get_title_across_percentage() / 100
+    if y_fraction ~= made_at_y_fraction or x_fraction ~= made_at_x_fraction or size.subtitle_gap ~= made_at_gap then
         destroy_components()
-        make_components(y_fraction, size.subtitle_gap, font.title[size.id], font.subtitle[size.id])
+        make_components(y_fraction, x_fraction, size.subtitle_gap, font.title[size.id], font.subtitle[size.id])
     end
     title.font = font.title[size.id]
     subtitle.font = font.subtitle[size.id]
@@ -144,7 +149,7 @@ end
 -- alpha masks, see tools/shields), or else the game's sprite. nil if neither
 -- exists.
 ---@param sprite_name string?
----@return integer|PluginResource|nil
+---@return integer | PluginResource | nil
 local function find_sprite(sprite_name)
     if not sprite_name then
         return nil
@@ -154,15 +159,15 @@ local function find_sprite(sprite_name)
     if own then
         return own
     end
-    local found, sprite_id = pcall(function() return id.Sprite[sprite_name] end)
+    local found, sprite_id = pcall(function () return id.Sprite[sprite_name] end)
     return found and sprite_id or nil
 end
 
 -- Starts showing a name from the beginning, straight away, in place of
 -- whatever is showing.
----@param name string
+---@param name          string
 ---@param subtitle_text string?
----@param sprite_name string? The area's shield, as its name in id.Sprite
+---@param sprite_name   string? The area's shield, as its name in id.Sprite
 local function start_title(name, subtitle_text, sprite_name)
     -- First, as it can make the title, subtitle and shield anew.
     apply_settings()
@@ -231,9 +236,9 @@ end
 
 -- Shows a name, starting the effect from the beginning. If another name is
 -- still showing, it fades out first, and then this one fades in.
----@param name string
+---@param name          string
 ---@param subtitle_text string?
----@param sprite_name string? The area's shield, as its name in id.Sprite
+---@param sprite_name   string? The area's shield, as its name in id.Sprite
 function area_title.show(name, subtitle_text, sprite_name)
     if begin_fading_away() then
         -- Only the latest one asked for shows, if several come while fading.
@@ -274,7 +279,7 @@ function area_title.stop()
     Event.Draw.Unsubscribe(subscription_name)
     area_title.hide()
     destroy_components()
-    made_at_y_fraction, made_at_gap = nil, nil
+    made_at_y_fraction, made_at_gap, made_at_x_fraction = nil, nil, nil
     root = nil
 end
 
