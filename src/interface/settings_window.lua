@@ -47,6 +47,10 @@ local function add_text_page(page)
         page, "Show shields", "Shows an area's lodestone shield above its name, if it has one", db.get_show_shield(),
         db.set_show_shield
     )
+    settings_controls.add_toggle(
+        page, "Show subtitles", "Shows an areas subtitle if it has one", db.get_should_show_subtitle(),
+        db.set_should_show_subtitle
+    )
 
     settings_controls.add_slider(page, {
         label = function (percent) return string.format("Height on screen: %d%%", percent) end,

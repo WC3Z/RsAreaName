@@ -7,6 +7,7 @@ local font_key = "font"
 local font_size_key = "font_size"
 local colour_key = "colour"
 local sound_key = "sound"
+local should_show_subtitle_key = "show_subtitle"
 local sound_on_key = "sound_on"
 local show_shield_key = "show_shield"
 local repeat_minutes_key = "repeat_minutes"
@@ -145,6 +146,15 @@ end
 ---@param sound string
 function Db.set_sound(sound)
     PersistentDB:SetString(sound_key, sound)
+end
+---@return bool
+function Db.get_should_show_subtitle()
+    return get_bool(should_show_subtitle_key, true)
+end
+
+---@param shouldShow bool
+function Db.set_should_show_subtitle(shouldShow)
+    PersistentDB:SetBool(should_show_subtitle_key, shouldShow)
 end
 
 -- The colour picked for the "Custom" colour choice, as 0xRRGGBBAA. White

@@ -182,12 +182,14 @@ local function start_title(name, subtitle_text, sprite_name)
     end
     local font = title_styles.find_font(db.get_font())
     local size = title_styles.find_size(db.get_font_size())
+    local shouldShowSubtitle = db.get_should_show_subtitle()
+    local subtitle_is_hidden = shouldShowSubtitle ~= true
     title.content = title_styles.title_text(name, font, size)
     subtitle.content = title_styles.subtitle_text(subtitle_text or "", font)
     timing:start(db.get_title_timing())
     set_alpha(0)
     title.hidden = false
-    subtitle.hidden = false
+    subtitle.hidden = subtitle_is_hidden
     stop_title_sound()
     if db.get_sound_on() then
         title_sound = title_sounds.play()
