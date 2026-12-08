@@ -43,6 +43,14 @@ local function add_text_page(page)
             db.set_custom_colour(colour)
         end
     })
+    page:AddText("Shadow colour")
+    page:AddColourPicker({
+        value = db.get_shadow_colour(),
+        tooltip = "The colour of the shadow behind the title and subtitle",
+        onChange = function (_, colour)
+            db.set_shadow_colour(colour)
+        end
+    })
     settings_controls.add_toggle(
         page, "Show shields", "Shows an area's lodestone shield above its name, if it has one", db.get_show_shield(),
         db.set_show_shield

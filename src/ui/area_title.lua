@@ -123,6 +123,16 @@ local function rgb_of(colour)
     return colour.rgb or db.get_custom_colour() // 0x100
 end
 
+-- Setting shadowRGBA on the text itself failed in game ("no defined
+-- new_index"), but setting it through the text's config works.
+---@param text ui.Text
+---@param rgba integer 0xRRGGBBAA
+local function set_shadow_colour(text, rgba)
+    local config = text:GetConfigCopy()
+    config.shadowRGBA = rgba
+    text:SetConfig(config)
+end
+
 -- Gives the title and subtitle the font, size, colour and place on screen
 -- from the settings.
 local function apply_settings()
@@ -140,8 +150,11 @@ local function apply_settings()
     end
     title.font = font.title[size.id]
     subtitle.font = font.subtitle[size.id]
+    local shadow_colour = db.get_shadow_colour()
     title.rgb = rgb_of(colour)
     subtitle.rgb = rgb_of(colour)
+    set_shadow_colour(title, shadow_colour)
+    set_shadow_colour(subtitle, shadow_colour)
 end
 
 -- The image to show for the sprite with the given name: the plugin's own copy

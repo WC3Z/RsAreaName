@@ -12,6 +12,7 @@ local sound_on_key = "sound_on"
 local show_shield_key = "show_shield"
 local repeat_minutes_key = "repeat_minutes"
 local custom_colour_key = "custom_colour"
+local shadow_colour_key = "shadow_colour"
 local fade_in_key = "fade_in_seconds"
 local stay_key = "stay_seconds"
 local fade_out_key = "fade_out_seconds"
@@ -173,6 +174,24 @@ end
 ---@param colour integer
 function Db.set_custom_colour(colour)
     PersistentDB:SetInt(custom_colour_key, colour)
+end
+
+-- The colour of the title's shadow, as 0xRRGGBBAA. Black until picked, like
+-- the game's own text shadows.
+---@return integer
+function Db.get_shadow_colour()
+    local saved = PersistentDB:GetInt(shadow_colour_key)
+    if saved == nil then
+        return 0x000000FF
+    end
+    -- Saved ints come back as signed 32-bit numbers, so most colours come back
+    -- negative; this turns them back into 0xRRGGBBAA.
+    return saved % 0x100000000
+end
+
+---@param colour integer
+function Db.set_shadow_colour(colour)
+    PersistentDB:SetInt(shadow_colour_key, colour)
 end
 
 -- How long a title takes to fade in, stays, and takes to fade out, in seconds.
